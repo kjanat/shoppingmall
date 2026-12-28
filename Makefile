@@ -1,5 +1,7 @@
 # Live container: the compiled binary (game + DJ API), behind traefik.
-COMPOSE := docker compose
+# --profile manual: compose.yaml keeps the service out of a plain `up`, so without it every target here,
+# and the deploy hook that runs `make live`, finds no service and does nothing.
+COMPOSE := docker compose --profile manual
 
 # Versie voor /api/statusz: zonder tags faalt describe, dan de volle SHA.
 export GIT_DESCRIBE := $(shell git describe --tags --dirty 2>/dev/null || git rev-parse HEAD)
