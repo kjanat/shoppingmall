@@ -18,7 +18,7 @@
 		"diagnose": "node scripts/perf/diagnose.ts",
 		"diagnose:headless": "MALL_PERF_SOFTWARE=1 node scripts/perf/diagnose.ts",
 		"favicon": "npx -y --package=vite-svg-to-ico@latest svg-to-ico generate public/favicon.svg --out-dir public",
-		"fmt": "run lint --fix 2>/dev/null; dprint fmt --fail-on-change",
+		"fmt": "run lint --fix 2>/dev/null; kprint fmt --fail-on-change",
 		"lint": "biome check",
 		"prepare": "run scripts/install-hooks.ts || true",
 		"profile": "node scripts/perf/profile.ts",
@@ -46,10 +46,10 @@
 		"three": "^0.185"
 	},
 	"devDependencies": {
+		"@kprint/kprint": "^0.72",
 		"@types/bun": "^1.3",
 		"@types/three": "^0.185",
 		"biome": "npm:@biomejs/biome@^2.5.6",
-		"dprint": "^0.55",
 		"dreamcli": "npm:@kjanat/dreamcli@^4.0.0-rc.1",
 		"drizzle-kit": "^0.31.10",
 		"glb-compressor": "^1.0.2",
@@ -63,5 +63,5 @@
 		"node": "26.7.0",
 		"npm": "11.19.0"
 	},
-	"trustedDependencies": ["@openrouter/sdk", "dprint", "esbuild", "sharp"]
+	"trustedDependencies": ["@kprint/kprint", "@openrouter/sdk", "esbuild", "sharp"]
 }

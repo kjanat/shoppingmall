@@ -17,7 +17,7 @@ Bun, not npm. There is no Vite in this project.
 | `run build`        | typecheck → world + light checks → `build.ts` → `dist/static` + `dist/mall` binary           |
 | `run build:static` | same, Pages target (no `/api`)                                                               |
 | `run typecheck`    | `tsc --noEmit`                                                                               |
-| `run lint`         | `biome check` (`bun run fmt` to fix + dprint)                                                |
+| `run lint`         | `biome check` (`bun run fmt` to fix + kprint)                                                |
 | `run check`        | world, spatial, math, persist, light, prop, and profiler-route invariants; no browser needed |
 | `run diagnose`     | what a frame is made of (see Performance)                                                    |
 | `run bench`        | frame-time benchmark with drift detection                                                    |
@@ -62,7 +62,7 @@ Aliases: `#/` → `src/`, `$/` → repo root. Import with explicit `.ts` extensi
 
 ## Conventions
 
-- Tabs. dprint + Biome, `lineWidth` 130. Run `bun run fmt`.
+- Tabs. kprint (the dprint fork, reads [.dprint.jsonc](.dprint.jsonc)) + Biome, `lineWidth` 130. Run `bun run fmt`.
 - `strict`, plus `noUncheckedIndexedAccess`, `noUnusedLocals`, `noPropertyAccessFromIndexSignature`. Index signatures
   need bracket access (`process.env['PORT']`).
 - **No `any`, no `!`, no `as Type`.** Parse untyped input at the boundary into typed structures instead. The parsers
@@ -409,25 +409,25 @@ Still true: no distance LOD, and `cullByLevel` still only hides label sprites.
 ### Tooling
 
 ```bash
-run build          # required first: the scripts serve dist/static
-run diagnose       # GPU, shaders, light counts, per-pass GPU time
-run diagnose --sweep                 # + solves `fixed ms + ms/Mpix` with an A-B-A control
-run diagnose --url https://kruidvat.kajkowalski.nl/   # measure the deployed build
-run diagnose --point v0-entrance-street --zone-cull off   # the other half of the zone-cull A-B-A
+run build                                               # required first: the scripts serve dist/static
+run diagnose                                            # GPU, shaders, light counts, per-pass GPU time
+run diagnose --sweep                                    # + solves `fixed ms + ms/Mpix` with an A-B-A control
+run diagnose --url https://kruidvat.kajkowalski.nl/     # measure the deployed build
+run diagnose --point v0-entrance-street --zone-cull off # the other half of the zone-cull A-B-A
 run bench --save before
 run bench --compare before
-run profile --save before            # two identical laps, segment hotspots + drift
-run profile --compare before         # same route against a named saved artifact
-run profile --batch-mode spatial     # force one batching mode before page scripts
-run diagnose:headless                # no-GPU containers (remote agent envs, CI), see below
+run profile --save before        # two identical laps, segment hotspots + drift
+run profile --compare before     # same route against a named saved artifact
+run profile --batch-mode spatial # force one batching mode before page scripts
+run diagnose:headless            # no-GPU containers (remote agent envs, CI), see below
 
-run shots --list                     # every named viewpoint, the same names `run profile` uses
-run shots v0-entrance-street roof-middle          # screenshots to .perf/shots/
-run shots --pose 0,7.7,120,0,2,104 --name arena   # an ad-hoc viewpoint: x,y,z,lookX,lookY,lookZ
+run shots --list                                # every named viewpoint, the same names `run profile` uses
+run shots v0-entrance-street roof-middle        # screenshots to .perf/shots/
+run shots --pose 0,7.7,120,0,2,104 --name arena # an ad-hoc viewpoint: x,y,z,lookX,lookY,lookZ
 run shots v0-center --hud --live --width 1600 --height 900
 
-CHROME_HEADFUL=1 run bench           # real window; the only Linux path measured without a pacing floor
-MALL_PERF_ANGLE=vulkan run diagnose  # pick the ANGLE backend: vulkan, gl or d3d11
+CHROME_HEADFUL=1 run bench          # real window; the only Linux path measured without a pacing floor
+MALL_PERF_ANGLE=vulkan run diagnose # pick the ANGLE backend: vulkan, gl or d3d11
 ```
 
 **Look at the build with [shots](scripts/shots.ts), never with a throwaway script.** Every visual check used to grow its

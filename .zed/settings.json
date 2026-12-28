@@ -1,5 +1,5 @@
 {
-	"formatter": [{ "external": { "command": "run", "arguments": ["-q", "dprint", "fmt", "--stdin", "{buffer_path}"] } }],
+	"formatter": [{ "external": { "command": "run", "arguments": ["-q", "kprint", "fmt", "--stdin", "{buffer_path}"] } }],
 	"prettier": { "allowed": false },
 	"format_on_save": "on",
 	"editor.codeActionsOnSave": {
@@ -9,7 +9,7 @@
 		"TypeScript": {
 			"formatter": [
 				{ "language_server": { "name": "biome" } },
-				{ "external": { "command": "run", "arguments": ["-q", "dprint", "fmt", "--stdin", "{buffer_path}"] } }
+				{ "external": { "command": "run", "arguments": ["-q", "kprint", "fmt", "--stdin", "{buffer_path}"] } }
 			],
 			"code_actions_on_format": {
 				"source.fixAll.biome": true,

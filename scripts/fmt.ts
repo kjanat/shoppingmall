@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-/** Format the given files: biome for safe lint fixes and import order, dprint for the layout. */
+/** Format the given files: biome for safe lint fixes and import order, kprint for the layout. */
 import { error } from 'node:console';
 import { dirname } from 'node:path';
 import { exit } from 'node:process';
@@ -16,4 +16,5 @@ if (files.length === 0) {
 await stderr.write(`${ROOT}: ${files.join(' ')}\n`);
 
 await $`bunx biome check --fix ${files}`.cwd(ROOT).nothrow();
-await $`bunx dprint fmt ${files}`.cwd(ROOT);
+// --no-install: without it a missing local install makes bunx fetch the unscoped `kprint`, which is not ours.
+await $`bunx --no-install kprint fmt ${files}`.cwd(ROOT);
