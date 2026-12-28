@@ -3,18 +3,16 @@ services:
     build: { context: ., args: { GIT_DESCRIBE: "${GIT_DESCRIBE:-}" } }
     image: mall-sim
     container_name: mall-sim
-    restart: unless-stopped
+    # Start explicitly when needed; excluded from normal stack startup.
+    profiles: [manual]
+    restart: "no"
     env_file: .env
     networks: [traefik]
     labels:
-      - traefik.enable=true
-      - traefik.docker.network=traefik
-      - traefik.http.routers.kruidvat.rule=Host(`kruidvat.kajkowalski.nl`)
-      - traefik.http.routers.kruidvat.entrypoints=websecure
-      - traefik.http.routers.kruidvat.tls=true
-      - traefik.http.routers.kruidvat.middlewares=security-headers@file
-      - traefik.http.routers.kruidvat.service=kruidvat
-      - traefik.http.services.kruidvat.loadbalancer.server.port=5174
+      - statute.enable=true
+      - statute.service=kruidvat
+      - statute.host=kruidvat.kajkowalski.nl
+      - statute.port=5174
     volumes:
       - ./data/dj:/app/data/dj
 networks: { traefik: { external: true } }
