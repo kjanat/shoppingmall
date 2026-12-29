@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # ── build: tsc + one bun build (server + client, compiled to one binary) ─
-FROM oven/bun:1.3-alpine AS build
+FROM oven/bun:1.5-alpine AS build
 WORKDIR /app
 COPY --from=kjanat/runner:latest /run /runner /usr/local/bin/
 COPY package.json bun.lock ./
