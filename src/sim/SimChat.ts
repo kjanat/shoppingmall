@@ -28,28 +28,28 @@ const MAX_INFLIGHT = 1;
 const SESSION_STORAGE_KEY = 'mallsim.openrouter.session';
 const USER_STORAGE_KEY = 'mallsim.openrouter.user';
 
-function newId(prefix: string): string {
-	const uuid =
-		typeof crypto !== 'undefined' && 'randomUUID' in crypto
-			? crypto.randomUUID()
-			: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
-	return `${prefix}-${uuid}`;
+function newId(prefix: string): string | undefined {
+	const source = globalThis.crypto;
+	if (typeof source?.randomUUID === 'function') return `${prefix}-${source.randomUUID()}`;
+	// Non-HTTPS origins may expose getRandomValues without randomUUID.
+	if (!source?.getRandomValues) return undefined;
+	const bytes = source.getRandomValues(new Uint8Array(16));
+	return `${prefix}-${Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')}`;
 }
 
 /**
  * Stable per-browser user id for OpenRouter Broadcast `user` (max 128 chars).
  * Survives tabs/reloads; used for end-user analytics + abuse isolation.
  */
-export function getMallUserId(): string {
+export function getMallUserId(): string | undefined {
 	try {
-		let id = localStorage.getItem(USER_STORAGE_KEY);
-		if (!id || id.length < 8) {
-			id = newId('user');
-			localStorage.setItem(USER_STORAGE_KEY, id);
-		}
-		return id.slice(0, 128);
+		const stored = localStorage.getItem(USER_STORAGE_KEY);
+		if (stored && stored.length >= 8) return stored.slice(0, 128);
+		const id = newId('user');
+		if (id) localStorage.setItem(USER_STORAGE_KEY, id);
+		return id;
 	} catch {
-		return `user-ephemeral-${Date.now().toString(36)}`.slice(0, 128);
+		return newId('user-ephemeral');
 	}
 }
 
@@ -57,17 +57,15 @@ export function getMallUserId(): string {
  * Stable per-tab session id for OpenRouter `session_id` (max 256 chars).
  * Survives HMR within the tab; new tab = new session.
  */
-export function getMallSessionId(): string {
+export function getMallSessionId(): string | undefined {
 	try {
-		let id = sessionStorage.getItem(SESSION_STORAGE_KEY);
-		if (!id || id.length < 8) {
-			id = newId('sess');
-			sessionStorage.setItem(SESSION_STORAGE_KEY, id);
-		}
-		return id.slice(0, 256);
+		const stored = sessionStorage.getItem(SESSION_STORAGE_KEY);
+		if (stored && stored.length >= 8) return stored.slice(0, 256);
+		const id = newId('sess');
+		if (id) sessionStorage.setItem(SESSION_STORAGE_KEY, id);
+		return id;
 	} catch {
-		// private mode / no storage
-		return `sess-ephemeral-${Date.now().toString(36)}`.slice(0, 256);
+		return newId('sess-ephemeral');
 	}
 }
 
@@ -121,9 +119,9 @@ export function localBanter(a: SimPersona, b: SimPersona): ChatExchange {
 export async function fetchSimChat(a: SimPersona, b: SimPersona, context?: string): Promise<ChatExchange> {
 	if (inflight >= MAX_INFLIGHT) return localBanter(a, b);
 	inflight++;
-	const sessionId = getMallSessionId();
-	const userId = getMallUserId();
 	try {
+		const sessionId = getMallSessionId();
+		const userId = getMallUserId();
 		const res = await fetch('/api/sim/chat', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
