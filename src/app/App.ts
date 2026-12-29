@@ -7,7 +7,7 @@ import { spatial } from '@/audio/SpatialAudio';
 import { Director } from '@/camera/Director';
 import type { GraphNode } from '@/data/graph';
 import { type LevelId, level, levelAt, levelY } from '@/data/levels';
-import { getKruidvat, getStore, type StoreDef, shopStores } from '@/data/stores';
+import { getKruidvat, getStore, type StoreDef, shopStores, storeLabel } from '@/data/stores';
 import { Pathfinder } from '@/path/Pathfinder';
 import { PathMesh } from '@/path/PathMesh';
 import { CollisionWorld } from '@/physics/Collision';
@@ -1339,7 +1339,7 @@ export class App {
 		const steps = this.buildStepLabels(path, store);
 		const floors = this.floorLabel(store);
 		this.ui.showSteps(steps, dist, floors);
-		this.ui.setStatus(`Geselecteerd · ${store.name.replace('\n', ' ')}`);
+		this.ui.setStatus(`Geselecteerd · ${storeLabel(store)}`);
 	}
 
 	private onStartRoute(store: StoreDef): void {
@@ -1415,7 +1415,7 @@ export class App {
 			this.ui.showArrive(store);
 			this.spawnConfetti(new THREE.Vector3(store.x, this.storeY(store) + 0.5, store.z));
 			this.player.lookAtPoint(new THREE.Vector3(store.x, this.storeY(store), store.z));
-			this.ui.setStatus(`+50 · ${store.name.replace('\n', ' ')} OPEN · score ${this.score}`);
+			this.ui.setStatus(`+50 · ${storeLabel(store)} OPEN · score ${this.score}`);
 			// Any named owner greets on arrival
 			void this.shopVoice.speak(store.id, undefined, { force: true, minGapMs: 0 });
 		}
@@ -1459,7 +1459,7 @@ export class App {
 			steps.push('Kruidvat is aan je rechterhand');
 			steps.push('Einde van de route bij de winkel');
 		} else {
-			steps.push(`Aankomst: ${store.name.replace('\n', ' ')}`);
+			steps.push(`Aankomst: ${storeLabel(store)}`);
 		}
 		return steps.slice(0, 6);
 	}
@@ -2077,7 +2077,7 @@ export class App {
 						x: targetStore.x,
 						z: targetStore.z,
 						level: targetStore.level,
-						name: targetStore.name.replace('\n', ' '),
+						name: storeLabel(targetStore),
 					}
 				: null,
 		});

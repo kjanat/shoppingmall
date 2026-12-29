@@ -498,6 +498,10 @@ export const STORES: StoreDef[] = [
 	},
 ];
 
+export function storeLabel(store: StoreDef): string {
+	return store.name.replaceAll(/\r\n|[\r\n\u2028\u2029]/g, ' ');
+}
+
 export function getStore(id: string): StoreDef | undefined {
 	return STORES.find((s) => s.id === id);
 }

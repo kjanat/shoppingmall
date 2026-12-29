@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { type LevelId, levelAt, levelY } from '@/data/levels';
 import { getOwner } from '@/data/shopOwners';
-import { STORES, type StoreDef } from '@/data/stores';
+import { STORES, type StoreDef, storeLabel } from '@/data/stores';
 import { Pathfinder } from '@/path/Pathfinder';
 import type { CollisionWorld } from '@/physics/Collision';
 import { fetchSimChat, type SimPersona } from '@/sim/SimChat';
@@ -1323,7 +1323,7 @@ export class Americans {
 			next = this.pickShopForMeaning(sim);
 		}
 
-		sim.f.targetShop = next.name.replace('\n', ' ');
+		sim.f.targetShop = storeLabel(next);
 		sim.f.targetShopId = next.id;
 
 		const fromNode = STORES.find((s) => s.id === sim.shopId)?.nodeId ?? 'f0_c';

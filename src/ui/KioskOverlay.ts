@@ -1,7 +1,7 @@
 import { EDGES, NODES } from '@/data/graph';
 import { getInventory } from '@/data/inventory';
 import { type LevelId, level, levelAt } from '@/data/levels';
-import { CATEGORY_LABELS, getKruidvat, STORES, type StoreCategory, type StoreDef } from '@/data/stores';
+import { CATEGORY_LABELS, getKruidvat, STORES, type StoreCategory, type StoreDef, storeLabel } from '@/data/stores';
 import { qs } from '@/util/dom';
 import { at } from '@/util/rand';
 
@@ -53,10 +53,6 @@ function isTypingTarget(t: EventTarget | null): boolean {
 	const el = t as HTMLElement | null;
 	if (!el?.tagName) return false;
 	return el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable === true;
-}
-
-function shortName(store: StoreDef): string {
-	return store.name.replace('\n', ' ');
 }
 
 /** Which deck a big-map tab stands for; the markup carries the id. */
@@ -357,7 +353,7 @@ export class KioskOverlay {
 	}
 
 	showTouring(store: StoreDef): void {
-		this.setStatus(`Onderweg naar ${store.name.replace('\n', ' ')}…`);
+		this.setStatus(`Onderweg naar ${storeLabel(store)}…`);
 		this.elDetail.classList.add('touring');
 	}
 
@@ -365,15 +361,15 @@ export class KioskOverlay {
 		this.elArrive.classList.remove('hidden');
 		const title = qs(this.root, '#arrive-title');
 		const msg = qs(this.root, '#arrive-msg');
-		title.textContent = store.name.replace('\n', ' ');
+		title.textContent = storeLabel(store);
 		if (store.id === 'kruidvat') {
 			msg.textContent = 'Je staat bij Kruidvat. Shampoo voor je moeder, vitamines, klaar. Fijne shopping.';
 		} else if (store.id === 'rituals') {
 			msg.textContent = 'Rituals! Die shampoo die zo expand… je moeder gaat “oeh, dat is leuk!” zeggen.';
 		} else {
-			msg.textContent = `Je staat voor ${store.name.replace('\n', ' ')}.`;
+			msg.textContent = `Je staat voor ${storeLabel(store)}.`;
 		}
-		this.setStatus(`Aangekomen · ${store.name.replace('\n', ' ')}`);
+		this.setStatus(`Aangekomen · ${storeLabel(store)}`);
 	}
 
 	hideArrive(): void {
@@ -561,7 +557,7 @@ export class KioskOverlay {
 			if (Math.abs(s.x - this.map.x) > reach || Math.abs(s.z - this.map.z) > reach) continue;
 			const { sx, sy } = this.project(s.x, s.z, cx, cy, scale);
 			ctx.fillStyle = s.hero ? '#5eead4' : 'rgba(226,232,240,0.8)';
-			ctx.fillText(shortName(s).slice(0, 8), sx, sy);
+			ctx.fillText(storeLabel(s).slice(0, 8), sx, sy);
 		}
 		for (const v of VERTICALS) {
 			const { sx, sy } = this.project(v.x, v.z, cx, cy, scale);
@@ -786,7 +782,7 @@ export class KioskOverlay {
 			if (s.id === 'info' || s.level !== lvl) continue;
 			ctx.fillStyle = s.hero ? '#5eead4' : 'rgba(241,245,249,0.92)';
 			ctx.font = `${s.hero ? 700 : 600} 11px ui-monospace, monospace`;
-			ctx.fillText(shortName(s), sx(s.x), sy(s.z));
+			ctx.fillText(storeLabel(s), sx(s.x), sy(s.z));
 		}
 
 		ctx.fillStyle = '#fbbf24';
@@ -933,7 +929,7 @@ export class KioskOverlay {
 			}" data-id="${s.id}">
         <span class="store-dot" style="background:${s.accent}"></span>
         <span class="store-meta">
-          <strong>${s.name.replace('\n', ' ')}</strong>
+          <strong></strong>
           <small>${level(s.level).code} · ${CATEGORY_LABELS[s.category]}${s.utility ? ' · util' : ''}${
 						s.id === 'rituals' ? ' · ❤️ mama' : ''
 					}${s.id === 'helipad' ? ' · 🚁' : ''}</small>
@@ -942,11 +938,10 @@ export class KioskOverlay {
 			)
 			.join('');
 
-		this.elList.querySelectorAll<HTMLElement>('.store-item').forEach((btn) => {
-			btn.addEventListener('click', () => {
-				const store = STORES.find((s) => s.id === btn.dataset['id']);
-				if (store) this.selectStore(store);
-			});
+		this.elList.querySelectorAll<HTMLElement>('.store-item').forEach((btn, index) => {
+			const store = at(items, index);
+			qs(btn, 'strong').textContent = storeLabel(store);
+			btn.addEventListener('click', () => this.selectStore(store));
 		});
 	}
 
@@ -968,7 +963,7 @@ export class KioskOverlay {
       <div class="detail-top">
         <div class="detail-swatch" style="background:${store.color};border-color:${store.accent}"></div>
         <div>
-          <h2>${store.name.replace('\n', ' ')}</h2>
+          <h2></h2>
           <p>${level(store.level).name} · ${CATEGORY_LABELS[store.category]}</p>
         </div>
       </div>
@@ -979,6 +974,7 @@ export class KioskOverlay {
         <button type="button" class="btn ghost" id="btn-cancel">Annuleer</button>
       </div>
     `;
+		qs(this.elDetail, 'h2').textContent = storeLabel(store);
 		qs(this.elDetail, '#btn-go').addEventListener('click', () => {
 			this.callbacks.onStartRoute(store);
 		});

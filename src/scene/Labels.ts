@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { level, levelY } from '@/data/levels';
-import type { StoreDef } from '@/data/stores';
+import { type StoreDef, storeLabel } from '@/data/stores';
 import { labelCanvas, labelTexture } from '@/util/label';
 import { tagLevelCulled } from '@/util/visibility';
 
@@ -32,7 +32,7 @@ export class StoreLabels {
 	}
 
 	private makeLabel(store: StoreDef): THREE.Sprite {
-		const name = store.name.replace('\n', ' ');
+		const name = storeLabel(store);
 		const { canvas, ctx } = labelCanvas(512, 128);
 
 		ctx.fillStyle = store.hero ? 'rgba(227, 6, 19, 0.95)' : 'rgba(255, 255, 255, 0.94)';
