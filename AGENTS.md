@@ -14,7 +14,7 @@ Bun, not npm. There is no Vite in this project.
 | `run build`        | typecheck → world check → `build.ts` → `dist/static` + `dist/mall` binary |
 | `run build:static` | same, Pages target (no `/api`)                                            |
 | `run typecheck`    | `tsc --noEmit`                                                            |
-| `run lint`         | `biome check` (`bun run fmt` to fix + dprint)                             |
+| `run lint`         | `biome check` (`bun run fmt` to fix + kprint)                             |
 | `run check`        | `scripts/check-world.ts` — world invariants, no browser needed            |
 | `run diagnose`     | what a frame is made of (see Performance)                                 |
 | `run bench`        | frame-time benchmark with drift detection                                 |
@@ -49,7 +49,7 @@ Aliases: `@/` → `src/`, `$/` → repo root. Import with explicit `.ts` extensi
 
 ## Conventions
 
-- Tabs. dprint + Biome, `lineWidth` 130. Run `bun run fmt`.
+- Tabs. kprint + Biome, `lineWidth` 130. Run `bun run fmt`.
 - `strict`, plus `noUncheckedIndexedAccess`, `noUnusedLocals`, `noPropertyAccessFromIndexSignature`. Index signatures
   need bracket access (`process.env['PORT']`).
 - **No `any`, no `!`, no `as Type`.** Parse untyped input at the boundary into typed structures instead — see
@@ -137,10 +137,10 @@ frame time together.
 ### Tooling
 
 ```bash
-run build          # required first: the scripts serve dist/static
-run diagnose       # GPU, shaders, light counts, per-pass GPU time
-run diagnose --sweep                 # + solves `fixed ms + ms/Mpix` with an A-B-A control
-run diagnose --url https://kruidvat.kajkowalski.nl/   # measure the deployed build
+run build                                           # required first: the scripts serve dist/static
+run diagnose                                        # GPU, shaders, light counts, per-pass GPU time
+run diagnose --sweep                                # + solves `fixed ms + ms/Mpix` with an A-B-A control
+run diagnose --url https://kruidvat.kajkowalski.nl/ # measure the deployed build
 run bench --save before
 run bench --compare before
 ```
