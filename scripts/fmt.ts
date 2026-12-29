@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-/** Format the given files: biome for safe lint fixes and import order, dprint for the layout. */
+/** Format the given files: biome for safe lint fixes and import order, kprint for the layout. */
 import { dirname } from 'node:path';
 import { $, argv } from 'bun';
 
@@ -14,4 +14,4 @@ if (files.length === 0) {
 await Bun.stderr.write(`${ROOT}: ${files.join(' ')}\n`);
 
 await $`bunx biome check --fix ${files}`.cwd(ROOT).nothrow();
-await $`bunx dprint fmt ${files}`.cwd(ROOT);
+await $`bunx kprint fmt ${files}`.cwd(ROOT);
