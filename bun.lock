@@ -23,6 +23,7 @@
     },
   },
   "trustedDependencies": [
+    "@kprint/kprint",
     "@openrouter/sdk",
   ],
   "packages": {
